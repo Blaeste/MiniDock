@@ -1,0 +1,45 @@
+<p align="center">
+  <img src="logo-512.png" alt="MiniDock logo" width="128" height="128">
+</p>
+
+<h1 align="center">MiniDock</h1>
+
+<p align="center">All your minimap buttons in one clean dock, for <b>WoW Forever</b> (modern client, Interface 16001).</p>
+
+---
+
+MiniDock gathers the addon buttons scattered around your minimap into a single compact panel. Open it with one click (or just by hovering), use your shortcuts, and keep your minimap clean. You decide, button by button, what goes into the dock, what stays on the minimap and what is hidden.
+
+The in-game interface is in French.
+
+## Features
+
+- **One dock for every button**: LibDBIcon buttons and classic minimap buttons are detected and moved into a grid panel.
+- **Automatic detection**: scans at login, a few more times afterwards, when an addon is loaded on demand and when a new LibDBIcon button is created. Built-in minimap elements are ignored.
+- **Three states per button**: *Dock*, *Minimap* (back to its exact original position) or *Caché* (hidden, and it stays hidden even if its addon shows it again).
+- **Buttons stay put**: a docked button can't be moved back onto the minimap by its addon.
+- **3, 4, 5, 6 or 8 columns**: the panel resizes itself to fit the buttons it holds.
+- **Smart placement**: the panel opens on the side of the screen with room, never over the MiniDock button.
+- **Hover mode** (optional): opens when the mouse reaches the MiniDock button, closes shortly after it leaves.
+- **Close after a click** (optional): the dock closes when you use one of its buttons.
+- **Minimap button**: left-click = dock, right-click = options, drag = move around the minimap. Gold counter of docked buttons.
+- **Options window**: every detected button with its icon, a rescan button, movable, closes with Escape.
+- **Private**: no network, no chat, settings saved locally only.
+
+## Installation
+
+1. Download the latest release zip from the [Releases](../../releases) page.
+2. Extract it so that you get `Interface/AddOns/MiniDock/` inside your `World of Warcraft/_forever_/` folder.
+3. Start the game, click the MiniDock button on your minimap, right-click it to open the options.
+
+## Commands
+
+| Command | Description |
+| --- | --- |
+| `/dock` or `/minidock` | Open / close the dock |
+| `/dock options` (or `/dock config`) | Open / close the options window |
+| `/dock scan` | Rescan for new minimap buttons |
+
+## License
+
+MIT © Blaeste
