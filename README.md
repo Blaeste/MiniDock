@@ -16,7 +16,7 @@ The in-game interface is in English and French (it follows the game's language; 
 
 - **One dock for every button**: LibDBIcon buttons and classic minimap buttons are detected and moved into a grid panel.
 - **Automatic detection**: scans at login, a few more times afterwards, when an addon is loaded on demand and when a new LibDBIcon button is created. Built-in minimap elements are ignored.
-- **Three states per button**: *Dock*, *Minimap* (back to its exact original position) or *Caché* (hidden, and it stays hidden even if its addon shows it again).
+- **Three states per button**: *Dock*, *Minimap* (back to its exact original position) or *Hidden* (it stays hidden even if its addon shows it again).
 - **Buttons stay put**: a docked button can't be moved back onto the minimap by its addon.
 - **3, 4, 5, 6 or 8 columns**: the panel resizes itself to fit the buttons it holds.
 - **Smart placement**: the panel opens on the side of the screen with room, never over the MiniDock button.
