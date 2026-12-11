@@ -6,6 +6,8 @@
 
 <p align="center">All your minimap buttons in one clean dock, for <b>WoW Forever</b> (modern client, Interface 16001).</p>
 
+<p align="center"><a href="https://www.curseforge.com/wow/addons/minidock">Download on CurseForge</a></p>
+
 ---
 
 MiniDock gathers the addon buttons scattered around your minimap into a single compact panel. Open it with one click (or just by hovering), use your shortcuts, and keep your minimap clean. You decide, button by button, what goes into the dock, what stays on the minimap and what is hidden.
