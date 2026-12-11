@@ -1,6 +1,7 @@
 -- MiniDock : range les boutons de la minimap dans un seul panneau
 -- Chaque bouton a un état : "dock" (dans le panneau), "minimap" (laissé dehors) ou "hidden" (caché)
 local ADDON, ns = ...
+local L = ns.L
 local D = {}
 ns.D = D
 _G.MiniDock = D
@@ -239,6 +240,8 @@ f:SetScript("OnEvent", function(_, event, name)
         if s.hover == nil then s.hover = false end
         if s.closeOnClick == nil then s.closeOnClick = false end
         if s.angle == nil then s.angle = 225 end
+        if s.lang == nil then s.lang = "auto" end
+        ns.SetLanguage(s.lang)
         D.db = db
     elseif event == "PLAYER_LOGIN" then
         D:CreateUI()
@@ -259,10 +262,20 @@ SLASH_MINIDOCK1 = "/dock"
 SLASH_MINIDOCK2 = "/minidock"
 SlashCmdList.MINIDOCK = function(msg)
     msg = (msg or ""):lower()
-    if msg == "options" or msg == "config" then
+    local cmd, arg = msg:match("^(%S*)%s*(.-)$")
+    if cmd == "options" or cmd == "config" then
         D:ToggleOptions()
-    elseif msg == "scan" then
-        Print(D:Scan() .. " nouveau(x) bouton(s) trouvé(s).")
+    elseif cmd == "scan" then
+        Print(string.format(L["%d nouveau(x) bouton(s) trouvé(s)."], D:Scan()))
+    elseif cmd == "lang" then
+        if arg == "auto" or arg == "fr" or arg == "en" then
+            D.db.settings.lang = arg
+            Print(string.format(L["Langue : %s. Tape /reload pour l'appliquer."], arg))
+        else
+            Print(string.format(L["Langue actuelle : %s. Choix : /dock lang auto, fr ou en."], D.db.settings.lang))
+        end
+    elseif cmd == "help" or cmd == "?" then
+        Print(L["Commandes : /dock (dock), /dock options, /dock scan, /dock lang auto|fr|en"])
     else
         D:TogglePanel()
     end

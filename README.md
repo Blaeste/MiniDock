@@ -10,7 +10,7 @@
 
 MiniDock gathers the addon buttons scattered around your minimap into a single compact panel. Open it with one click (or just by hovering), use your shortcuts, and keep your minimap clean. You decide, button by button, what goes into the dock, what stays on the minimap and what is hidden.
 
-The in-game interface is in French.
+The in-game interface is in English and French (it follows the game's language; `/dock lang` to choose).
 
 ## Features
 
@@ -39,6 +39,8 @@ The in-game interface is in French.
 | `/dock` or `/minidock` | Open / close the dock |
 | `/dock options` (or `/dock config`) | Open / close the options window |
 | `/dock scan` | Rescan for new minimap buttons |
+| `/dock lang auto\|fr\|en` | Interface language (applied after `/reload`) |
+| `/dock help` | Lists the commands |
 
 ## License
 

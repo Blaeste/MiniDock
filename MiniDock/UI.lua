@@ -1,6 +1,7 @@
 -- MiniDock : bouton sur la minimap, panneau des raccourcis, fenêtre d'options (style « flat » sombre)
 local ADDON, ns = ...
 local D = ns.D
+local L = ns.L
 
 local LOGO = "Interface\\AddOns\\MiniDock\\Logo"
 D.SLOT = 36
@@ -175,10 +176,10 @@ function D:CreateMinimapButton()
         local c = D:Counts()
         GameTooltip:SetOwner(s, "ANCHOR_LEFT")
         GameTooltip:AddLine("|T" .. LOGO .. ":16|t MiniDock")
-        GameTooltip:AddLine(string.format("%d dans le dock  ·  %d sur la minimap  ·  %d cachés", c.dock, c.minimap, c.hidden), 1, 1, 1)
-        GameTooltip:AddLine("Clic gauche : ouvrir le dock", 0.8, 0.8, 0.8)
-        GameTooltip:AddLine("Clic droit : options", 0.8, 0.8, 0.8)
-        GameTooltip:AddLine("Glisser : déplacer", 0.6, 0.6, 0.6)
+        GameTooltip:AddLine(string.format(L["%d dans le dock  ·  %d sur la minimap  ·  %d cachés"], c.dock, c.minimap, c.hidden), 1, 1, 1)
+        GameTooltip:AddLine(L["Clic gauche : ouvrir le dock"], 0.8, 0.8, 0.8)
+        GameTooltip:AddLine(L["Clic droit : options"], 0.8, 0.8, 0.8)
+        GameTooltip:AddLine(L["Glisser : déplacer"], 0.6, 0.6, 0.6)
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function()
@@ -200,7 +201,7 @@ function D:CreatePanel()
     p:Hide()
     Skin(p, C.bg, { 0, 0, 0, 1 })
     tinsert(UISpecialFrames, "MiniDockPanel")
-    local h = Header(p, "Raccourcis")
+    local h = Header(p, L["Raccourcis"])
     local gear = CreateFrame("Button", nil, h)
     gear:SetSize(18, 18)
     gear:SetPoint("RIGHT", -8, 0)
@@ -226,7 +227,7 @@ function D:CreatePanel()
     self.panel = p
     p.empty = Text(p, F.s)
     p.empty:SetPoint("TOPLEFT", 12, -42)
-    p.empty:SetText("Aucun bouton dans le dock.\nClic droit sur le bouton MiniDock\npour choisir quoi ranger.")
+    p.empty:SetText(L["Aucun bouton dans le dock.\nClic droit sur le bouton MiniDock\npour choisir quoi ranger."])
 
     -- fond des cases (dessiné derrière les boutons)
     self.slots = {}
@@ -270,7 +271,7 @@ function D:OnLayout(n, cols)
     self.content:SetSize(usedCols * slot, rows * slot)
     self.panel:SetSize(w, h)
     self.panel.empty:SetShown(n == 0)
-    self.panelTitle:SetText("Raccourcis  |cff8f94a8" .. n .. "|r")
+    self.panelTitle:SetText(L["Raccourcis"] .. "  |cff8f94a8" .. n .. "|r")
     if self.mmButton then self.mmButton.count:SetText(n > 0 and n or "") end
 end
 
@@ -324,7 +325,7 @@ function D:CreateOptions()
     o:Hide()
     Skin(o, C.bg, { 0, 0, 0, 1 })
     tinsert(UISpecialFrames, "MiniDockOptions")
-    local h = Header(o, "MiniDock - Options")
+    local h = Header(o, L["MiniDock - Options"])
     h:EnableMouse(true)
     h:RegisterForDrag("LeftButton")
     h:SetScript("OnDragStart", function() o:StartMoving() end)
@@ -338,7 +339,7 @@ function D:CreateOptions()
     -- Réglages généraux
     local sec = Text(o, F.sec)
     sec:SetPoint("TOPLEFT", 16, -44)
-    sec:SetText("COLONNES DU DOCK")
+    sec:SetText(L["COLONNES DU DOCK"])
     o.cols = {}
     for i, n in ipairs({ 3, 4, 5, 6, 8 }) do
         local pill = Pill(o, 40, 22, tostring(n), C.accent)
@@ -364,14 +365,14 @@ function D:CreateOptions()
     end
     local sec2 = Text(o, F.sec)
     sec2:SetPoint("TOPLEFT", 260, -44)
-    sec2:SetText("COMPORTEMENT")
-    o.hover = Toggle("Ouvrir au survol", "hover", sec2)
-    o.closeClick = Toggle("Fermer après un clic", "closeOnClick", o.hover, 0)
+    sec2:SetText(L["COMPORTEMENT"])
+    o.hover = Toggle(L["Ouvrir au survol"], "hover", sec2)
+    o.closeClick = Toggle(L["Fermer après un clic"], "closeOnClick", o.hover, 0)
 
     -- Liste des boutons
     local sec3 = Text(o, F.sec)
     sec3:SetPoint("TOPLEFT", 16, -120)
-    sec3:SetText("TES BOUTONS")
+    sec3:SetText(L["TES BOUTONS"])
     o.summary = Text(o, F.s)
     o.summary:SetPoint("LEFT", sec3, "RIGHT", 10, 0)
 
@@ -401,7 +402,7 @@ function D:CreateOptions()
         row.pills = {}
         for s = #STATES, 1, -1 do
             local st = STATES[s]
-            local pill = Pill(row, 62, 22, st[2], st[3])
+            local pill = Pill(row, 62, 22, L[st[2]], st[3])
             pill:SetPoint("RIGHT", row, "RIGHT", -6 - (#STATES - s) * 66, 0)
             pill:SetScript("OnClick", function()
                 if row.btnName then
@@ -416,17 +417,17 @@ function D:CreateOptions()
     end
     o.empty = Text(list, F.s)
     o.empty:SetPoint("CENTER")
-    o.empty:SetText("Aucun bouton détecté pour l'instant.")
+    o.empty:SetText(L["Aucun bouton détecté pour l'instant."])
 
     local help = Text(o, F.s)
     help:SetPoint("TOPLEFT", list, "BOTTOMLEFT", 0, -10)
     help:SetWidth(300)
-    help:SetText("Minimap = le bouton reprend sa place d'origine.\nMolette pour faire défiler la liste.")
-    local rescan = Button(o, 120, 26, "Rescanner", true)
+    help:SetText(L["Minimap = le bouton reprend sa place d'origine.\nMolette pour faire défiler la liste."])
+    local rescan = Button(o, 120, 26, L["Rescanner"], true)
     rescan:SetPoint("TOPRIGHT", list, "BOTTOMRIGHT", 0, -10)
     rescan:SetScript("OnClick", function()
         local n = D:Scan()
-        D.Print(n .. " nouveau(x) bouton(s) trouvé(s).")
+        D.Print(string.format(L["%d nouveau(x) bouton(s) trouvé(s)."], n))
         D:RefreshOptions()
     end)
 end
@@ -437,7 +438,7 @@ function D:RefreshOptions()
     for _, pill in ipairs(o.cols) do pill:SetOn(pill.value == self.db.settings.columns) end
     for _, pill in ipairs({ o.hover, o.closeClick }) do pill:SetOn(self.db.settings[pill.key] and true or false) end
     local c = self:Counts()
-    o.summary:SetText(string.format("%d dock  ·  %d minimap  ·  %d cachés", c.dock, c.minimap, c.hidden))
+    o.summary:SetText(string.format(L["%d dock  ·  %d minimap  ·  %d cachés"], c.dock, c.minimap, c.hidden))
 
     local list = self:List()
     o.offset = math.max(0, math.min(o.offset, #list - OPT_ROWS))

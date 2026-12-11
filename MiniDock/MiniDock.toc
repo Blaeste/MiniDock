@@ -1,9 +1,12 @@
 ## Interface: 16001, 120105, 120107
 ## Title: MiniDock
-## Notes: Range tous les boutons de la minimap dans un seul panneau. Choisis lesquels restent dehors.
-## Version: 1.0.3
+## Notes: Gathers all minimap buttons into one panel. You choose which ones stay outside.
+## Notes-frFR: Range tous les boutons de la minimap dans un seul panneau. Choisis lesquels restent dehors.
+## Version: 1.1.0
 ## SavedVariables: MiniDockDB
 ## IconTexture: Interface\AddOns\MiniDock\Logo
 
+Locale.lua
+Locales\enUS.lua
 Core.lua
 UI.lua
