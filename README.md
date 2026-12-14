@@ -23,6 +23,7 @@ The in-game interface is in English and French (it follows the game's language; 
 - **3, 4, 5, 6 or 8 columns**: the panel resizes itself to fit the buttons it holds.
 - **Clear icons, at your size**: square tiles with rounded corners, without the golden minimap ring, from 24 to 56 with a live preview. On the minimap, buttons keep their usual look.
 - **Your own order**: drag an icon in the dock to move it, the others make room as you go. One click sorts it back from A to Z.
+- **Looks like the game**: metal frame, dark stone, gold titles; the dock and the options window are drawn with the game's own art.
 - **Smart placement**: the panel opens on the side of the screen with room, never over the MiniDock button.
 - **Hover mode** (optional): opens when the mouse reaches the MiniDock button, closes shortly after it leaves.
 - **Close after a click** (optional): the dock closes when you use one of its buttons.
