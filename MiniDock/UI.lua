@@ -5,7 +5,6 @@ local L = ns.L
 
 local LOGO = "Interface\\AddOns\\MiniDock\\Logo"
 local LOGO_ROUND = LOGO .. "Round"   -- LogoRound.tga : version ronde, pour le bouton minimap
-D.SLOT = 40
 
 local C = {
     bg = { 0.067, 0.071, 0.094, 0.96 }, header = { 0.095, 0.100, 0.135, 1 }, panel = { 0.105, 0.112, 0.150, 1 },
@@ -244,11 +243,11 @@ function D:CreatePanel()
             if away > 0.8 then away = 0; D:ClosePanel(false) end
         end
     end)
-    p:SetScript("OnHide", function() D.pinned = false; away = 0 end)
+    p:SetScript("OnHide", function() D.pinned = false; D.preview = false; away = 0 end)
 end
 
 function D:OnLayout(n, cols, plain)
-    local slot = self.SLOT
+    local slot = self:IconSize() + self.GAP
     local usedCols = math.max(1, math.min(cols, n))
     local rows = math.max(1, math.ceil(n / cols))
     for i = 1, math.max(n, #self.slots) do
@@ -256,9 +255,9 @@ function D:OnLayout(n, cols, plain)
         if i <= n then
             if not s then
                 s = Tex(self.content, "ARTWORK", unpack(C.slot))
-                s:SetSize(slot - 4, slot - 4)
                 self.slots[i] = s
             end
+            s:SetSize(slot - 4, slot - 4)
             local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
             s:ClearAllPoints()
             s:SetPoint("TOPLEFT", self.content, "TOPLEFT", slot * col + 2, -(slot * row + 2))
@@ -335,6 +334,7 @@ function D:CreateOptions()
     close:SetPoint("RIGHT", -6, 0)
     close:SetScript("OnClick", function() o:Hide() end)
     o:SetScript("OnShow", function() D:RefreshOptions() end)
+    o:SetScript("OnHide", function() if D.preview then D:ClosePanel(false) end end)
     self.options = o
 
     -- Réglages généraux
@@ -353,6 +353,29 @@ function D:CreateOptions()
         pill.value = n
         o.cols[i] = pill
     end
+
+    -- taille des icônes : le dock s'ouvre pour montrer le résultat, et se referme avec les options
+    local secSize = Text(o, F.sec)
+    secSize:SetPoint("TOPLEFT", 16, -93)
+    secSize:SetText(L["TAILLE DES ICÔNES"])
+    local function Step(label, dir, x)
+        local b = Button(o, 26, 22, label)
+        b:SetPoint("TOPLEFT", x, -88)
+        b:SetScript("OnClick", function()
+            if not D.panel:IsShown() then
+                D:OpenPanel(true)
+                D.preview = true
+            end
+            D:SetIconSize(D:IconSize() + dir * 4)
+            D:RefreshOptions()
+        end)
+        return b
+    end
+    o.sizeMinus, o.sizePlus = Step("-", -1, 130), Step("+", 1, 198)
+    o.size = Text(o, F.n)
+    o.size:SetPoint("TOPLEFT", 158, -92)
+    o.size:SetWidth(38)
+    o.size:SetJustifyH("CENTER")
 
     local function Toggle(label, key, anchor, x)
         local pill = Pill(o, 150, 22, label, C.green)
@@ -438,6 +461,7 @@ function D:RefreshOptions()
     if not o or not o:IsShown() then return end
     for _, pill in ipairs(o.cols) do pill:SetOn(pill.value == self.db.settings.columns) end
     for _, pill in ipairs({ o.hover, o.closeClick }) do pill:SetOn(self.db.settings[pill.key] and true or false) end
+    o.size:SetText(tostring(self:IconSize()))
     local c = self:Counts()
     o.summary:SetText(string.format(L["%d dock  ·  %d minimap  ·  %d cachés"], c.dock, c.minimap, c.hidden))
 

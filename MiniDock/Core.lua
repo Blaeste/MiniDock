@@ -207,7 +207,7 @@ end
 function D:Layout()
     if not self.content then return end
     local cols = self.db.settings.columns or 5
-    local slot = self.SLOT or 40
+    local slot = self:IconSize() + self.GAP
     local visible, plain = {}, {}
     for _, name in ipairs(self:List()) do
         local b = self.buttons[name]
@@ -243,6 +243,7 @@ f:SetScript("OnEvent", function(_, event, name)
         db.settings = db.settings or {}
         local s = db.settings
         if s.columns == nil then s.columns = 5 end
+        if s.iconSize == nil then s.iconSize = 36 end
         if s.hover == nil then s.hover = false end
         if s.closeOnClick == nil then s.closeOnClick = false end
         if s.angle == nil then s.angle = 225 end
@@ -273,6 +274,10 @@ SlashCmdList.MINIDOCK = function(msg)
         D:ToggleOptions()
     elseif cmd == "scan" then
         Print(string.format(L["%d nouveau(x) bouton(s) trouvé(s)."], D:Scan()))
+    elseif (cmd == "size" or cmd == "taille") and tonumber(arg) then
+        D:SetIconSize(tonumber(arg))
+        D:RefreshOptions()
+        Print(string.format(L["Taille des icônes : %d"], D:IconSize()))
     elseif cmd == "lang" then
         if arg == "auto" or arg == "fr" or arg == "en" then
             D.db.settings.lang = arg
@@ -281,7 +286,7 @@ SlashCmdList.MINIDOCK = function(msg)
             Print(string.format(L["Langue actuelle : %s. Choix : /dock lang auto, fr ou en."], D.db.settings.lang))
         end
     elseif cmd == "help" or cmd == "?" then
-        Print(L["Commandes : /dock (dock), /dock options, /dock scan, /dock lang auto|fr|en"])
+        Print(L["Commandes : /dock (dock), /dock options, /dock scan, /dock size 24-56, /dock lang auto|fr|en"])
     else
         D:TogglePanel()
     end

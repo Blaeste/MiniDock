@@ -5,7 +5,20 @@ local D = ns.D
 
 local PATH = "Interface\\AddOns\\"
 local TILE, EDGE = PATH .. "MiniDock\\Tile", PATH .. "MiniDock\\TileEdge"
-local SIZE, INSET = 36, 1        -- côté de la tuile, marge autour d'une icône ordinaire
+local INSET = 1                  -- marge autour d'une icône ordinaire
+D.GAP = 4                        -- espace entre deux tuiles
+local MIN, MAX, DEFAULT = 24, 56, 36
+
+-- côté d'une tuile du dock (réglage iconSize)
+function D:IconSize()
+    local v = self.db and tonumber(self.db.settings.iconSize) or DEFAULT
+    return math.min(MAX, math.max(MIN, math.floor(v + 0.5)))
+end
+
+function D:SetIconSize(v)
+    self.db.settings.iconSize = math.min(MAX, math.max(MIN, math.floor(v + 0.5)))
+    self:Layout()
+end
 
 -- addons de la même famille : leur bouton montre LogoRound, la version carrée est à côté
 local SQUARE_LOGO = {
@@ -42,7 +55,6 @@ local function NewSkin(b, icon)
     s.glow:SetBlendMode("ADD")
     s.glow:SetVertexColor(1, 1, 1, 0.16)
     for _, t in ipairs({ s.mask, s.back, s.edge, s.glow }) do
-        t:SetSize(SIZE, SIZE)
         t:SetPoint("CENTER", b, "CENTER")
     end
     return s
@@ -80,9 +92,11 @@ function D:Skin(name)
             end
         end
     end
+    local size = self:IconSize()
+    for _, t in ipairs({ s.mask, s.back, s.edge, s.glow }) do t:SetSize(size, size) end
     -- le logo carré remplit la tuile (il a déjà son bord arrondi)
-    local side = s.texture and SIZE or SIZE - 2 * INSET
-    b:SetSize(SIZE, SIZE)                -- toute la tuile est cliquable
+    local side = s.texture and size or size - 2 * INSET
+    b:SetSize(size, size)                -- toute la tuile est cliquable
     icon:ClearAllPoints()
     icon:SetPoint("CENTER", b, "CENTER")
     icon:SetSize(side, side)
