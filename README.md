@@ -21,6 +21,7 @@ The in-game interface is in English and French (it follows the game's language; 
 - **Three states per button**: *Dock*, *Minimap* (back to its exact original position) or *Hidden* (it stays hidden even if its addon shows it again).
 - **Buttons stay put**: a docked button can't be moved back onto the minimap by its addon.
 - **3, 4, 5, 6 or 8 columns**: the panel resizes itself to fit the buttons it holds.
+- **Clear icons, at your size**: square tiles with rounded corners, without the golden minimap ring, from 24 to 56 with a live preview. On the minimap, buttons keep their usual look.
 - **Smart placement**: the panel opens on the side of the screen with room, never over the MiniDock button.
 - **Hover mode** (optional): opens when the mouse reaches the MiniDock button, closes shortly after it leaves.
 - **Close after a click** (optional): the dock closes when you use one of its buttons.
@@ -41,6 +42,7 @@ The in-game interface is in English and French (it follows the game's language; 
 | `/dock` or `/minidock` | Open / close the dock |
 | `/dock options` (or `/dock config`) | Open / close the options window |
 | `/dock scan` | Rescan for new minimap buttons |
+| `/dock size 24-56` | Icon size in the dock |
 | `/dock lang auto\|fr\|en` | Interface language (applied after `/reload`) |
 | `/dock help` | Lists the commands |
 
