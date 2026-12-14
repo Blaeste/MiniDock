@@ -4,6 +4,7 @@ local D = ns.D
 local L = ns.L
 
 local LOGO = "Interface\\AddOns\\MiniDock\\Logo"
+local LOGO_ROUND = LOGO .. "Round"   -- LogoRound.tga : version ronde, pour le bouton minimap
 D.SLOT = 36
 
 local C = {
@@ -145,7 +146,7 @@ function D:CreateMinimapButton()
     b:RegisterForDrag("LeftButton")
     b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
     local icon = b:CreateTexture(nil, "ARTWORK")
-    icon:SetTexture(LOGO)
+    icon:SetTexture(LOGO_ROUND)
     icon:SetSize(21, 21)
     icon:SetPoint("TOPLEFT", 6, -5)
     local border = b:CreateTexture(nil, "OVERLAY")
