@@ -80,6 +80,8 @@ end
 
 -- Icône du bouton (pour la liste des options)
 function D:IconOf(b)
+    local known = self:SkinIcon(b:GetName())
+    if known then return known end
     local icon = b.icon or b.Icon or (b:GetName() and _G[b:GetName() .. "Icon"])
     if icon and icon.GetTexture and icon:GetTexture() then return icon end
     for _, r in ipairs({ b:GetRegions() }) do
@@ -141,6 +143,7 @@ end
 function D:Release(name)
     local b, o = self.buttons[name], self.orig[name]
     if not b or not o then return end
+    self:Unskin(name)                                           -- aspect d'origine : la minimap ne change pas
     b.SetPoint, b.ClearAllPoints, b.SetParent = nil, nil, nil   -- retour aux vraies méthodes
     RealSetParent(b, o.parent)
     b:SetFrameStrata(o.strata)
@@ -204,11 +207,14 @@ end
 function D:Layout()
     if not self.content then return end
     local cols = self.db.settings.columns or 5
-    local slot = self.SLOT or 36
-    local visible = {}
+    local slot = self.SLOT or 40
+    local visible, plain = {}, {}
     for _, name in ipairs(self:List()) do
         local b = self.buttons[name]
-        if self:State(name) == "dock" and b:IsShown() then visible[#visible + 1] = b end
+        if self:State(name) == "dock" and b:IsShown() then
+            visible[#visible + 1] = b
+            plain[#visible] = not self:Skin(name)    -- pas d'icône trouvée : bouton laissé tel quel, sur une case simple
+        end
     end
     for i, b in ipairs(visible) do
         local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
@@ -220,7 +226,7 @@ function D:Layout()
         RealSetPoint(b, "CENTER", self.content, "TOPLEFT", slot * col + slot / 2, -(slot * row + slot / 2))
     end
     self.visibleCount = #visible
-    if self.OnLayout then self:OnLayout(#visible, cols) end
+    if self.OnLayout then self:OnLayout(#visible, cols, plain) end
 end
 
 ---------------------------------------------------------------------------

@@ -5,7 +5,7 @@ local L = ns.L
 
 local LOGO = "Interface\\AddOns\\MiniDock\\Logo"
 local LOGO_ROUND = LOGO .. "Round"   -- LogoRound.tga : version ronde, pour le bouton minimap
-D.SLOT = 36
+D.SLOT = 40
 
 local C = {
     bg = { 0.067, 0.071, 0.094, 0.96 }, header = { 0.095, 0.100, 0.135, 1 }, panel = { 0.105, 0.112, 0.150, 1 },
@@ -247,7 +247,7 @@ function D:CreatePanel()
     p:SetScript("OnHide", function() D.pinned = false; away = 0 end)
 end
 
-function D:OnLayout(n, cols)
+function D:OnLayout(n, cols, plain)
     local slot = self.SLOT
     local usedCols = math.max(1, math.min(cols, n))
     local rows = math.max(1, math.ceil(n / cols))
@@ -262,7 +262,7 @@ function D:OnLayout(n, cols)
             local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
             s:ClearAllPoints()
             s:SetPoint("TOPLEFT", self.content, "TOPLEFT", slot * col + 2, -(slot * row + 2))
-            s:Show()
+            s:SetShown(plain[i])
         elseif s then
             s:Hide()
         end
