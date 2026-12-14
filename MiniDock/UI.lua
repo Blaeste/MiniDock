@@ -1,4 +1,4 @@
--- MiniDock : bouton sur la minimap, panneau des raccourcis, fenêtre d'options (style « flat » sombre)
+-- MiniDock : bouton sur la minimap, panneau des raccourcis, fenêtre d'options (surfaces du jeu : Theme.lua)
 local ADDON, ns = ...
 local D = ns.D
 local L = ns.L
@@ -6,124 +6,29 @@ local L = ns.L
 local LOGO = "Interface\\AddOns\\MiniDock\\Logo"
 local LOGO_ROUND = LOGO .. "Round"   -- LogoRound.tga : version ronde, pour le bouton minimap
 
-local C = {
-    bg = { 0.067, 0.071, 0.094, 0.96 }, header = { 0.095, 0.100, 0.135, 1 }, panel = { 0.105, 0.112, 0.150, 1 },
-    row = { 0.130, 0.138, 0.182, 1 }, slot = { 1, 1, 1, 0.04 }, btn = { 0.160, 0.168, 0.220, 1 },
-    border = { 0.200, 0.210, 0.275, 1 }, accent = { 0.545, 0.424, 1.000 }, gold = { 1.000, 0.824, 0.353 },
-    text = { 0.910, 0.915, 0.950 }, muted = { 0.560, 0.580, 0.660 }, red = { 1.000, 0.330, 0.330 },
-    green = { 0.300, 0.850, 0.540 },
-}
-local FONT = "Fonts\\ARIALN.TTF"
-local function MakeFont(name, size, color)
-    local f = CreateFont(name)
-    f:SetFont(FONT, size, "")
-    f:SetTextColor(unpack(color))
-    f:SetShadowOffset(1, -1)
-    f:SetShadowColor(0, 0, 0, 0.7)
-    return f
-end
-local F = {
-    big = MakeFont("MiniDockFontBig", 15, C.text),
-    n = MakeFont("MiniDockFontNormal", 13, C.text),
-    s = MakeFont("MiniDockFontSmall", 11, C.muted),
-    sec = MakeFont("MiniDockFontSection", 10, C.accent),
-}
+local Kit = ns.Kit
+local C = Kit.C
+local FONT = Kit.FONT
 
-local function Tex(parent, layer, r, g, b, a)
-    local t = parent:CreateTexture(nil, layer or "BACKGROUND")
-    t:SetColorTexture(r, g, b, a or 1)
-    return t
-end
-local function Text(parent, font)
-    local fs = parent:CreateFontString(nil, "OVERLAY")
-    fs:SetFontObject(font)
-    fs:SetJustifyH("LEFT")
-    return fs
-end
-local function Skin(f, bg, border)
-    f.bg = Tex(f, "BACKGROUND", unpack(bg))
-    f.bg:SetAllPoints()
-    local edges = {}
-    for i, s in ipairs({ { "TOPLEFT", "TOPRIGHT", false }, { "BOTTOMLEFT", "BOTTOMRIGHT", false },
-        { "TOPLEFT", "BOTTOMLEFT", true }, { "TOPRIGHT", "BOTTOMRIGHT", true } }) do
-        local e = f:CreateTexture(nil, "BORDER")
-        e:SetPoint(s[1]); e:SetPoint(s[2])
-        if s[3] then e:SetWidth(1) else e:SetHeight(1) end
-        edges[i] = e
-    end
-    f.SetBorderColor = function(_, r, g, b, a) for _, e in ipairs(edges) do e:SetColorTexture(r, g, b, a or 1) end end
-    f:SetBorderColor(unpack(border))
-end
-local function Button(parent, w, h, label, accent)
-    local b = CreateFrame("Button", nil, parent)
-    b:SetSize(w, h)
-    Skin(b, C.btn, C.border)
-    local fs = Text(b, F.n)
-    fs:SetPoint("CENTER")
-    fs:SetJustifyH("CENTER")
-    b:SetFontString(fs)
-    b:SetText(label)
-    Tex(b, "HIGHLIGHT", 1, 1, 1, 0.07):SetAllPoints()
-    if accent then
-        b.bg:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 0.25)
-        b:SetBorderColor(unpack(C.accent))
-    end
-    return b
-end
-local function Pill(parent, w, h, label, color)
-    local b = Button(parent, w, h, label)
-    local fs = b:GetFontString()
-    fs:SetFontObject(F.s)
-    b.color = color
-    b.SetOn = function(self, on)
-        self.on = on
-        if on then
-            self.bg:SetColorTexture(self.color[1], self.color[2], self.color[3], 0.9)
-            self:SetBorderColor(self.color[1], self.color[2], self.color[3], 1)
-            fs:SetTextColor(0.06, 0.06, 0.09)
-        else
-            self.bg:SetColorTexture(unpack(C.btn))
-            self:SetBorderColor(unpack(C.border))
-            fs:SetTextColor(unpack(C.muted))
-        end
-    end
-    b:SetOn(false)
-    return b
-end
-local function Header(f, title)
-    local h = CreateFrame("Frame", nil, f)
-    h:SetPoint("TOPLEFT", 1, -1)
-    h:SetPoint("TOPRIGHT", -1, -1)
-    h:SetHeight(30)
-    Tex(h, "BACKGROUND", unpack(C.header)):SetAllPoints()
-    local line = Tex(h, "ARTWORK", unpack(C.accent))
-    line:SetPoint("BOTTOMLEFT"); line:SetPoint("BOTTOMRIGHT"); line:SetHeight(2)
-    local logo = h:CreateTexture(nil, "ARTWORK")
-    logo:SetTexture(LOGO)
-    logo:SetSize(18, 18)
-    logo:SetPoint("LEFT", 8, 0)
-    h.title = Text(h, F.n)
-    h.title:SetPoint("LEFT", logo, "RIGHT", 6, 0)
-    h.title:SetText(title)
-    return h
-end
-local function IconButton(parent, label, tip)
-    local b = CreateFrame("Button", nil, parent)
-    b:SetSize(22, 22)
-    local t = Text(b, F.big)
-    t:SetPoint("CENTER")
-    t:SetText(label)
-    t:SetTextColor(unpack(C.muted))
-    b:SetScript("OnEnter", function(s)
-        t:SetTextColor(unpack(C.text))
-        if tip then
-            GameTooltip:SetOwner(s, "ANCHOR_TOP")
-            GameTooltip:AddLine(tip)
-            GameTooltip:Show()
-        end
+local function Muted(parent, size) return Kit.Text(parent, size or 11, C.mut[1], C.mut[2], C.mut[3]) end
+-- infobulle d'un mot sur un bouton ; à appeler avant Kit.Glow ou par HookScript
+local function Tip(b, text)
+    b:HookScript("OnEnter", function(s)
+        GameTooltip:SetOwner(s, "ANCHOR_TOP")
+        GameTooltip:AddLine(text)
+        GameTooltip:Show()
     end)
-    b:SetScript("OnLeave", function() t:SetTextColor(unpack(C.muted)); GameTooltip:Hide() end)
-    return b
+    b:HookScript("OnLeave", function() GameTooltip:Hide() end)
+end
+-- titre de section : or du jeu, filet qui s'efface vers la droite
+local function Section(parent, text, x, y, width)
+    local fs = Kit.Title(parent, 12)
+    fs:SetPoint("TOPLEFT", x, y)
+    fs:SetText(text)
+    local line = Kit.Rule(parent)
+    line:SetPoint("TOPLEFT", x, y - 16)
+    line:SetWidth(width)
+    return fs
 end
 
 ---------------------------------------------------------------------------
@@ -199,34 +104,27 @@ function D:CreatePanel()
     p:SetClampedToScreen(true)
     p:EnableMouse(true)
     p:Hide()
-    Skin(p, C.bg, { 0, 0, 0, 1 })
     tinsert(UISpecialFrames, "MiniDockPanel")
-    local h = Header(p, L["Raccourcis"])
-    local gear = CreateFrame("Button", nil, h)
-    gear:SetSize(18, 18)
-    gear:SetPoint("RIGHT", -8, 0)
-    local gtex = gear:CreateTexture(nil, "ARTWORK")
-    gtex:SetAllPoints()
-    gtex:SetTexture("Interface\\Icons\\INV_Misc_Gear_01")
-    gtex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    gtex:SetDesaturated(true)
-    gtex:SetAlpha(0.7)
-    gear:SetScript("OnEnter", function(s)
-        gtex:SetDesaturated(false); gtex:SetAlpha(1)
-        GameTooltip:SetOwner(s, "ANCHOR_TOP")
-        GameTooltip:AddLine("Options")
-        GameTooltip:Show()
-    end)
-    gear:SetScript("OnLeave", function() gtex:SetDesaturated(true); gtex:SetAlpha(0.7); GameTooltip:Hide() end)
+    local frame, title = Kit.Window(p, L["Raccourcis"])
+    self.panelTitle = title
+    local close = Kit.Close(frame, 22)
+    close:SetPoint("TOPRIGHT", 1, 1)
+    close:SetScript("OnClick", function() D:ClosePanel(false) end)
+    local gear = Kit.Gear(frame, 17)
+    gear:SetPoint("RIGHT", close, "LEFT", -2, -1)
     gear:SetScript("OnClick", function() D:ToggleOptions() end)
-    self.panelTitle = h.title
+    Tip(gear, "Options")
 
-    local content = CreateFrame("Frame", nil, p)
-    content:SetPoint("TOPLEFT", 8, -38)
+    local well = Kit.Panel(CreateFrame("Frame", nil, p))
+    well:SetPoint("TOPLEFT", 8, -27)
+    well:SetPoint("BOTTOMRIGHT", -8, 9)
+    local content = CreateFrame("Frame", nil, well)
+    content:SetPoint("CENTER")
     self.content = content
     self.panel = p
-    p.empty = Text(p, F.s)
-    p.empty:SetPoint("TOPLEFT", 12, -42)
+    p.empty = Muted(well)
+    p.empty:SetPoint("CENTER")
+    p.empty:SetWordWrap(true)
     p.empty:SetText(L["Aucun bouton dans le dock.\nClic droit sur le bouton MiniDock\npour choisir quoi ranger."])
 
     -- fond des cases (dessiné derrière les boutons)
@@ -256,7 +154,7 @@ function D:OnLayout(n, cols, plain)
             if not s then
                 s = self.content:CreateTexture(nil, "ARTWORK")
                 s:SetTexture("Interface\\AddOns\\MiniDock\\Tile")
-                s:SetVertexColor(1, 1, 1, 0.10)
+                s:SetVertexColor(1, 0.95, 0.85, 0.10)
                 self.slots[i] = s
             end
             s:SetSize(slot - 4, slot - 4)
@@ -268,12 +166,13 @@ function D:OnLayout(n, cols, plain)
             s:Hide()
         end
     end
-    local w = math.max(170, usedCols * slot + 16)
-    local h = (n > 0) and (rows * slot + 46) or 96
+    -- 16 + 12 : bords de la fenêtre et marge dans le panneau ; largeur mini : titre, engrenage et croix
+    local w = math.max(n > 0 and 190 or 220, usedCols * slot + 16 + 12)
+    local h = (n > 0) and (rows * slot + 36 + 12) or 110
     self.content:SetSize(usedCols * slot, rows * slot)
     self.panel:SetSize(w, h)
     self.panel.empty:SetShown(n == 0)
-    self.panelTitle:SetText(L["Raccourcis"] .. "  |cff8f94a8" .. n .. "|r")
+    self.panelTitle:SetText(L["Raccourcis"] .. "  |cffa89f93" .. n .. "|r")
     if self.mmButton then self.mmButton.count:SetText(n > 0 and n or "") end
 end
 
@@ -312,12 +211,12 @@ end
 ---------------------------------------------------------------------------
 -- Fenêtre d'options
 ---------------------------------------------------------------------------
-local OPT_ROWS, OPT_ROW_H = 11, 34
-local STATES = { { "dock", "Dock", C.accent }, { "minimap", "Minimap", C.gold }, { "hidden", "Caché", C.red } }
+local OPT_ROWS, OPT_ROW_H = 11, 28
+local STATES = { { "dock", "Dock" }, { "minimap", "Minimap" }, { "hidden", "Caché" } }
 
 function D:CreateOptions()
     local o = CreateFrame("Frame", "MiniDockOptions", UIParent)
-    o:SetSize(460, 594)
+    o:SetSize(480, 576)
     o:SetPoint("CENTER")
     o:SetFrameStrata("DIALOG")
     o:SetToplevel(true)
@@ -325,145 +224,168 @@ function D:CreateOptions()
     o:EnableMouse(true)
     o:SetClampedToScreen(true)
     o:Hide()
-    Skin(o, C.bg, { 0, 0, 0, 1 })
     tinsert(UISpecialFrames, "MiniDockOptions")
-    local h = Header(o, L["MiniDock - Options"])
-    h:EnableMouse(true)
-    h:RegisterForDrag("LeftButton")
-    h:SetScript("OnDragStart", function() o:StartMoving() end)
-    h:SetScript("OnDragStop", function() o:StopMovingOrSizing() end)
-    local close = IconButton(h, "X")
-    close:SetPoint("RIGHT", -6, 0)
+    local frame = Kit.Window(o, L["MiniDock - Options"], true)
+    local function Movable(f)
+        f:EnableMouse(true)
+        f:RegisterForDrag("LeftButton")
+        f:SetScript("OnDragStart", function() o:StartMoving() end)
+        f:SetScript("OnDragStop", function() o:StopMovingOrSizing() end)
+    end
+    local band = CreateFrame("Frame", nil, o)
+    band:SetPoint("TOPLEFT")
+    band:SetPoint("TOPRIGHT", -26, 0)
+    band:SetHeight(24)
+    Movable(band)
+    -- notre logo dans le rond du cadre
+    local logo = CreateFrame("Frame", nil, o)
+    logo:SetSize(56, 56)
+    logo:SetPoint("CENTER", o, "TOPLEFT", 25, -22)
+    logo:SetFrameLevel(o:GetFrameLevel() + 5)
+    Movable(logo)
+    local face = logo:CreateTexture(nil, "ARTWORK")
+    face:SetAllPoints()
+    face:SetTexture(LOGO_ROUND)
+    local close = Kit.Close(frame, 24)
+    close:SetPoint("TOPRIGHT", 1, 1)
     close:SetScript("OnClick", function() o:Hide() end)
     o:SetScript("OnShow", function() D:RefreshOptions() end)
     o:SetScript("OnHide", function() if D.preview then D:ClosePanel(false) end end)
     self.options = o
 
-    -- Réglages généraux
-    local sec = Text(o, F.sec)
-    sec:SetPoint("TOPLEFT", 16, -44)
-    sec:SetText(L["COLONNES DU DOCK"])
+    -- ouvre le dock pour montrer le résultat ; il se referme avec les options
+    local function Preview()
+        if D.panel:IsShown() then return end
+        D:OpenPanel(true)
+        D.preview = true
+    end
+
+    -- Réglages du dock
+    local dock = Kit.Panel(CreateFrame("Frame", nil, o))
+    dock:SetPoint("TOPLEFT", 9, -56)
+    dock:SetSize(227, 106)
+    Section(dock, L["Colonnes du dock"], 12, -10, 200)
     o.cols = {}
     for i, n in ipairs({ 3, 4, 5, 6, 8 }) do
-        local pill = Pill(o, 40, 22, tostring(n), C.accent)
-        pill:SetPoint("TOPLEFT", sec, "BOTTOMLEFT", (i - 1) * 46, -6)
-        pill:SetScript("OnClick", function()
+        local link = Kit.Link(dock, tostring(n), 18)
+        link:SetWidth(36)
+        link:SetPoint("TOPLEFT", 10 + (i - 1) * 40, -31)
+        link:SetScript("OnClick", function()
             D.db.settings.columns = n
             D:Layout()
             D:RefreshOptions()
         end)
-        pill.value = n
-        o.cols[i] = pill
+        link.value = n
+        o.cols[i] = link
     end
-
-    -- taille des icônes : le dock s'ouvre pour montrer le résultat, et se referme avec les options
-    local secSize = Text(o, F.sec)
-    secSize:SetPoint("TOPLEFT", 16, -93)
-    secSize:SetText(L["TAILLE DES ICÔNES"])
+    Section(dock, L["Taille des icônes"], 12, -56, 200)
     local function Step(label, dir, x)
-        local b = Button(o, 26, 22, label)
-        b:SetPoint("TOPLEFT", x, -88)
+        local b = Kit.Button(dock, label, 26, 18)
+        b:SetPoint("TOPLEFT", x, -78)
         b:SetScript("OnClick", function()
-            if not D.panel:IsShown() then
-                D:OpenPanel(true)
-                D.preview = true
-            end
+            Preview()
             D:SetIconSize(D:IconSize() + dir * 4)
             D:RefreshOptions()
         end)
         return b
     end
-    o.sizeMinus, o.sizePlus = Step("-", -1, 130), Step("+", 1, 198)
-    o.size = Text(o, F.n)
-    o.size:SetPoint("TOPLEFT", 158, -92)
+    o.sizeMinus, o.sizePlus = Step("-", -1, 12), Step("+", 1, 76)
+    o.size = Kit.Text(dock, 12)
+    o.size:SetPoint("TOPLEFT", 38, -81)
     o.size:SetWidth(38)
     o.size:SetJustifyH("CENTER")
 
-    local function Toggle(label, key, anchor, x)
-        local pill = Pill(o, 150, 22, label, C.green)
-        pill:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", x or 0, -6)
-        pill:SetScript("OnClick", function()
+    -- Comportement
+    local act = Kit.Panel(CreateFrame("Frame", nil, o))
+    act:SetPoint("TOPLEFT", dock, "TOPRIGHT", 8, 0)
+    act:SetSize(227, 106)
+    Section(act, L["Comportement"], 12, -10, 200)
+    local function Toggle(label, key, y)
+        local c = Kit.Check(act, label)
+        c:SetPoint("TOPLEFT", 12, y)
+        c:SetScript("OnClick", function()
             D.db.settings[key] = not D.db.settings[key]
             D:RefreshOptions()
         end)
-        pill.key = key
-        return pill
+        c.key = key
+        return c
     end
-    local sec2 = Text(o, F.sec)
-    sec2:SetPoint("TOPLEFT", 260, -44)
-    sec2:SetText(L["COMPORTEMENT"])
-    o.hover = Toggle(L["Ouvrir au survol"], "hover", sec2)
-    o.closeClick = Toggle(L["Fermer après un clic"], "closeOnClick", o.hover, 0)
+    o.hover = Toggle(L["Ouvrir au survol"], "hover", -35)
+    o.closeClick = Toggle(L["Fermer après un clic"], "closeOnClick", -59)
 
     -- Liste des boutons
-    local sec3 = Text(o, F.sec)
-    sec3:SetPoint("TOPLEFT", 16, -120)
-    sec3:SetText(L["TES BOUTONS"])
-    o.summary = Text(o, F.s)
-    o.summary:SetPoint("LEFT", sec3, "RIGHT", 10, 0)
-
-    local list = CreateFrame("Frame", nil, o)
-    list:SetPoint("TOPLEFT", 16, -138)
-    list:SetSize(428, OPT_ROWS * OPT_ROW_H + 8)
-    Skin(list, C.panel, C.border)
+    local list = Kit.Panel(CreateFrame("Frame", nil, o))
+    list:SetPoint("TOPLEFT", dock, "BOTTOMLEFT", 0, -8)
+    list:SetSize(462, 34 + OPT_ROWS * OPT_ROW_H + 6)
+    local sec = Section(list, L["Tes boutons"], 12, -10, 436)
+    o.summary = Muted(list)
+    o.summary:SetPoint("LEFT", sec, "RIGHT", 10, -1)
     list:EnableMouseWheel(true)
     o.offset = 0
-    list:SetScript("OnMouseWheel", function(_, delta)
-        o.offset = o.offset - delta * 2
+    local bar = Kit.ScrollBar(list)
+    bar:SetPoint("TOPRIGHT", -9, -48)
+    bar:SetPoint("BOTTOMRIGHT", -9, 18)
+    bar:SetMinMaxValues(0, 0)
+    bar:SetValueStep(1)
+    bar:SetObeyStepOnDrag(true)
+    bar:SetScript("OnValueChanged", function(_, v)
+        v = math.floor((v or 0) + 0.5)
+        if v == o.offset then return end
+        o.offset = v
         D:RefreshOptions()
     end)
+    o.bar = bar
+    list:SetScript("OnMouseWheel", function(_, delta) bar:SetValue(o.offset - delta * 2) end)
     o.rows = {}
     for i = 1, OPT_ROWS do
         local row = CreateFrame("Frame", nil, list)
-        row:SetSize(420, OPT_ROW_H - 3)
-        row:SetPoint("TOPLEFT", 4, -4 - (i - 1) * OPT_ROW_H)
-        Tex(row, "BACKGROUND", unpack(C.row)):SetAllPoints()
+        row:SetSize(434, OPT_ROW_H)
+        row:SetPoint("TOPLEFT", 6, -33 - (i - 1) * OPT_ROW_H)
+        Kit.Row(row)
+        row:Stripe(i)
         row.icon = row:CreateTexture(nil, "ARTWORK")
-        row.icon:SetSize(22, 22)
+        row.icon:SetSize(20, 20)
         row.icon:SetPoint("LEFT", 6, 0)
-        row.name = Text(row, F.n)
+        row.name = Kit.Text(row, 12)
         row.name:SetPoint("LEFT", row.icon, "RIGHT", 8, 0)
-        row.name:SetWidth(170)
-        row.name:SetWordWrap(false)
+        row.name:SetWidth(190)
         row.pills = {}
         for s = #STATES, 1, -1 do
             local st = STATES[s]
-            local pill = Pill(row, 62, 22, L[st[2]], st[3])
-            pill:SetPoint("RIGHT", row, "RIGHT", -6 - (#STATES - s) * 66, 0)
-            pill:SetScript("OnClick", function()
+            local link = Kit.Link(row, L[st[2]], 18)
+            link:SetWidth(62)
+            link:SetPoint("RIGHT", row, "RIGHT", -4 - (#STATES - s) * 66, 0)
+            link:SetScript("OnClick", function()
                 if row.btnName then
                     D:SetState(row.btnName, st[1])
                     D:RefreshOptions()
                 end
             end)
-            pill.state = st[1]
-            row.pills[s] = pill
+            link.state = st[1]
+            row.pills[s] = link
         end
         o.rows[i] = row
     end
-    o.empty = Text(list, F.s)
+    o.empty = Muted(list)
     o.empty:SetPoint("CENTER")
     o.empty:SetText(L["Aucun bouton détecté pour l'instant."])
 
-    local help = Text(o, F.s)
-    help:SetPoint("TOPLEFT", list, "BOTTOMLEFT", 0, -10)
-    help:SetWidth(300)
-    help:SetText(L["Glisse une icône dans le dock pour la changer de place.\nMinimap = le bouton reprend sa place d'origine.\nMolette pour faire défiler la liste."])
-    local rescan = Button(o, 120, 26, L["Rescanner"], true)
-    rescan:SetPoint("TOPRIGHT", list, "BOTTOMRIGHT", 0, -10)
+    local help = Muted(o)
+    help:SetPoint("TOPLEFT", list, "BOTTOMLEFT", 6, -6)
+    help:SetWordWrap(true)
+    help:SetText(L["Glisse une icône dans le dock pour la changer de place.\nMinimap = le bouton reprend sa place d'origine."])
+    local rescan = Kit.Button(o, L["Rescanner"], 90, 20, "red")
+    rescan:SetPoint("TOPRIGHT", list, "BOTTOMRIGHT", -2, -8)
     rescan:SetScript("OnClick", function()
         local n = D:Scan()
         D.Print(string.format(L["%d nouveau(x) bouton(s) trouvé(s)."], n))
         D:RefreshOptions()
     end)
-    local sort = Button(o, 120, 24, L["Ranger de A à Z"])
-    sort:SetPoint("TOPRIGHT", rescan, "BOTTOMRIGHT", 0, -6)
+    local sort = Kit.Button(o, L["Ranger de A à Z"], 110, 20)
+    sort:SetPoint("RIGHT", rescan, "LEFT", -6, 0)
     sort:SetScript("OnClick", function()
         D:ResetOrder()
-        if not D.panel:IsShown() then
-            D:OpenPanel(true)
-            D.preview = true
-        end
+        Preview()
     end)
     o.sort = sort
 end
@@ -471,14 +393,18 @@ end
 function D:RefreshOptions()
     local o = self.options
     if not o or not o:IsShown() then return end
-    for _, pill in ipairs(o.cols) do pill:SetOn(pill.value == self.db.settings.columns) end
-    for _, pill in ipairs({ o.hover, o.closeClick }) do pill:SetOn(self.db.settings[pill.key] and true or false) end
+    for _, pill in ipairs(o.cols) do Kit.SetActive(pill, pill.value == self.db.settings.columns) end
+    for _, c in ipairs({ o.hover, o.closeClick }) do c:SetChecked(self.db.settings[c.key] and true or false) end
     o.size:SetText(tostring(self:IconSize()))
     local c = self:Counts()
     o.summary:SetText(string.format(L["%d dock  ·  %d minimap  ·  %d cachés"], c.dock, c.minimap, c.hidden))
 
     local list = self:List()
-    o.offset = math.max(0, math.min(o.offset, #list - OPT_ROWS))
+    local last = math.max(0, #list - OPT_ROWS)
+    o.offset = math.max(0, math.min(o.offset, last))
+    o.bar:SetMinMaxValues(0, last)
+    o.bar:SetValue(o.offset)
+    o.bar:SetActive(last > 0)
     for i, row in ipairs(o.rows) do
         local name = list[o.offset + i]
         if name then
@@ -494,7 +420,7 @@ function D:RefreshOptions()
                 row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             end
             local state = self:State(name)
-            for _, pill in ipairs(row.pills) do pill:SetOn(pill.state == state) end
+            for _, pill in ipairs(row.pills) do Kit.SetActive(pill, pill.state == state) end
             row:Show()
         else
             row.btnName = nil

@@ -2,13 +2,14 @@
 ## Title: MiniDock
 ## Notes: Gathers all minimap buttons into one panel. You choose which ones stay outside.
 ## Notes-frFR: Range tous les boutons de la minimap dans un seul panneau. Choisis lesquels restent dehors.
-## Version: 1.3.0
+## Version: 1.4.0
 ## SavedVariables: MiniDockDB
 ## IconTexture: Interface\AddOns\MiniDock\Logo
 
 Locale.lua
 Locales\enUS.lua
 Core.lua
+Theme.lua
 Skin.lua
 Order.lua
 UI.lua
