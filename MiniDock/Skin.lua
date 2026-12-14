@@ -25,6 +25,7 @@ local SQUARE_LOGO = {
     RateMeMinimapButton = "RateMe", MiniMeterMinimapButton = "MiniMeterForever",
     FlyAndForgeMinimapButton = "FlyAndForge", DoIGetScammedMinimapButton = "DoIGetScammed",
     HammerAndDustMinimapButton = "HammerAndDust", NotMyAggroMinimapButton = "NotMyAggro",
+    AuraGridMinimapButton = "AuraGrid",
 }
 
 local skins = {}                 -- nom -> { icon, tuile, aspect d'origine, on }

@@ -2,7 +2,7 @@
 ## Title: MiniDock
 ## Notes: Gathers all minimap buttons into one panel. You choose which ones stay outside.
 ## Notes-frFR: Range tous les boutons de la minimap dans un seul panneau. Choisis lesquels restent dehors.
-## Version: 1.4.0
+## Version: 1.4.1
 ## SavedVariables: MiniDockDB
 ## IconTexture: Interface\AddOns\MiniDock\Logo
 
