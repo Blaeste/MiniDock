@@ -143,6 +143,7 @@ end
 function D:Release(name)
     local b, o = self.buttons[name], self.orig[name]
     if not b or not o then return end
+    if self.dragging == name then self:StopDrag() end
     self:Unskin(name)                                           -- aspect d'origine : la minimap ne change pas
     b.SetPoint, b.ClearAllPoints, b.SetParent = nil, nil, nil   -- retour aux vraies méthodes
     RealSetParent(b, o.parent)
@@ -153,6 +154,7 @@ function D:Release(name)
     if o.alpha then b:SetAlpha(o.alpha) end
     RealClearAllPoints(b)
     for _, pt in ipairs(o.points) do RealSetPoint(b, unpack(pt)) end
+    if not o.dragStart then b:RegisterForDrag() end              -- il n'était pas déplaçable : il ne l'est plus
     b:SetScript("OnDragStart", o.dragStart)
     b:SetScript("OnDragStop", o.dragStop)
     self.orig[name] = nil
@@ -209,21 +211,29 @@ function D:Layout()
     local cols = self.db.settings.columns or 5
     local slot = self:IconSize() + self.GAP
     local visible, plain = {}, {}
-    for _, name in ipairs(self:List()) do
+    local names = {}
+    for _, name in ipairs(self:Ordered()) do
         local b = self.buttons[name]
         if self:State(name) == "dock" and b:IsShown() then
             visible[#visible + 1] = b
-            plain[#visible] = not self:Skin(name)    -- pas d'icône trouvée : bouton laissé tel quel, sur une case simple
+            names[#visible] = name
+            self:MakeDraggable(name)
+            -- case visible : bouton sans icône trouvée (laissé tel quel), ou place de l'icône qu'on déplace
+            plain[#visible] = not self:Skin(name) or name == self.dragging
         end
     end
+    self.shownNames = names
     for i, b in ipairs(visible) do
+        local dragged = names[i] == self.dragging      -- elle suit la souris (Order.lua), au-dessus des autres
         local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
         -- par sécurité : couche + opacité (certains addons font disparaître leur bouton en fondu)
         b:SetFrameStrata(self.panel:GetFrameStrata())
-        b:SetFrameLevel(self.content:GetFrameLevel() + 2)
+        b:SetFrameLevel(self.content:GetFrameLevel() + (dragged and 20 or 2))
         b:SetAlpha(1)
-        RealClearAllPoints(b)
-        RealSetPoint(b, "CENTER", self.content, "TOPLEFT", slot * col + slot / 2, -(slot * row + slot / 2))
+        if not dragged then
+            RealClearAllPoints(b)
+            RealSetPoint(b, "CENTER", self.content, "TOPLEFT", slot * col + slot / 2, -(slot * row + slot / 2))
+        end
     end
     self.visibleCount = #visible
     if self.OnLayout then self:OnLayout(#visible, cols, plain) end
@@ -241,6 +251,7 @@ f:SetScript("OnEvent", function(_, event, name)
         local db = MiniDockDB
         db.buttons = db.buttons or {}
         db.settings = db.settings or {}
+        db.order = db.order or {}
         local s = db.settings
         if s.columns == nil then s.columns = 5 end
         if s.iconSize == nil then s.iconSize = 36 end
@@ -278,6 +289,9 @@ SlashCmdList.MINIDOCK = function(msg)
         D:SetIconSize(tonumber(arg))
         D:RefreshOptions()
         Print(string.format(L["Taille des icônes : %d"], D:IconSize()))
+    elseif cmd == "sort" or cmd == "tri" then
+        D:ResetOrder()
+        Print(L["Icônes du dock remises par ordre alphabétique."])
     elseif cmd == "lang" then
         if arg == "auto" or arg == "fr" or arg == "en" then
             D.db.settings.lang = arg
@@ -286,7 +300,7 @@ SlashCmdList.MINIDOCK = function(msg)
             Print(string.format(L["Langue actuelle : %s. Choix : /dock lang auto, fr ou en."], D.db.settings.lang))
         end
     elseif cmd == "help" or cmd == "?" then
-        Print(L["Commandes : /dock (dock), /dock options, /dock scan, /dock size 24-56, /dock lang auto|fr|en"])
+        Print(L["Commandes : /dock (dock), /dock options, /dock scan, /dock size 24-56, /dock sort, /dock lang auto|fr|en"])
     else
         D:TogglePanel()
     end

@@ -235,7 +235,7 @@ function D:CreatePanel()
     -- fermeture automatique quand la souris s'en va (mode survol)
     local away = 0
     p:SetScript("OnUpdate", function(_, elapsed)
-        if not D.db.settings.hover or D.pinned then return end   -- ouvert au clic : reste ouvert
+        if not D.db.settings.hover or D.pinned or D.dragging then return end   -- ouvert au clic : reste ouvert
         if p:IsMouseOver() or (D.mmButton and D.mmButton:IsMouseOver()) then   -- MouseIsOver() n'existe plus sur ce client
             away = 0
         else
@@ -243,7 +243,7 @@ function D:CreatePanel()
             if away > 0.8 then away = 0; D:ClosePanel(false) end
         end
     end)
-    p:SetScript("OnHide", function() D.pinned = false; D.preview = false; away = 0 end)
+    p:SetScript("OnHide", function() D:StopDrag(); D.pinned = false; D.preview = false; away = 0 end)
 end
 
 function D:OnLayout(n, cols, plain)
@@ -254,7 +254,9 @@ function D:OnLayout(n, cols, plain)
         local s = self.slots[i]
         if i <= n then
             if not s then
-                s = Tex(self.content, "ARTWORK", unpack(C.slot))
+                s = self.content:CreateTexture(nil, "ARTWORK")
+                s:SetTexture("Interface\\AddOns\\MiniDock\\Tile")
+                s:SetVertexColor(1, 1, 1, 0.10)
                 self.slots[i] = s
             end
             s:SetSize(slot - 4, slot - 4)
@@ -315,7 +317,7 @@ local STATES = { { "dock", "Dock", C.accent }, { "minimap", "Minimap", C.gold },
 
 function D:CreateOptions()
     local o = CreateFrame("Frame", "MiniDockOptions", UIParent)
-    o:SetSize(460, 560)
+    o:SetSize(460, 594)
     o:SetPoint("CENTER")
     o:SetFrameStrata("DIALOG")
     o:SetToplevel(true)
@@ -446,7 +448,7 @@ function D:CreateOptions()
     local help = Text(o, F.s)
     help:SetPoint("TOPLEFT", list, "BOTTOMLEFT", 0, -10)
     help:SetWidth(300)
-    help:SetText(L["Minimap = le bouton reprend sa place d'origine.\nMolette pour faire défiler la liste."])
+    help:SetText(L["Glisse une icône dans le dock pour la changer de place.\nMinimap = le bouton reprend sa place d'origine.\nMolette pour faire défiler la liste."])
     local rescan = Button(o, 120, 26, L["Rescanner"], true)
     rescan:SetPoint("TOPRIGHT", list, "BOTTOMRIGHT", 0, -10)
     rescan:SetScript("OnClick", function()
@@ -454,6 +456,16 @@ function D:CreateOptions()
         D.Print(string.format(L["%d nouveau(x) bouton(s) trouvé(s)."], n))
         D:RefreshOptions()
     end)
+    local sort = Button(o, 120, 24, L["Ranger de A à Z"])
+    sort:SetPoint("TOPRIGHT", rescan, "BOTTOMRIGHT", 0, -6)
+    sort:SetScript("OnClick", function()
+        D:ResetOrder()
+        if not D.panel:IsShown() then
+            D:OpenPanel(true)
+            D.preview = true
+        end
+    end)
+    o.sort = sort
 end
 
 function D:RefreshOptions()
