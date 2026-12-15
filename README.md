@@ -6,7 +6,7 @@
 
 <p align="center"><b>Minimap Button Bag</b></p>
 
-<p align="center">All your minimap buttons in one clean dock, for <b>WoW Forever</b> (modern client, Interface 16001).</p>
+<p align="center">All your minimap buttons in one clean dock, for <b>Retail (Midnight, 12.1.7)</b> and <b>WoW Forever</b> (1.60.1).</p>
 
 <p align="center"><a href="https://www.curseforge.com/wow/addons/minidock">Download on CurseForge</a></p>
 
@@ -38,7 +38,7 @@ The in-game interface is in English and French (it follows the game's language; 
 ## Installation
 
 1. Download the latest release zip from the [Releases](../../releases) page.
-2. Extract it so that you get `Interface/AddOns/MiniDock/` inside your `World of Warcraft/_forever_/` folder.
+2. Extract it so that you get `Interface/AddOns/MiniDock/` inside your `World of Warcraft/_retail_/` (Retail) or `World of Warcraft/_forever_/` (WoW Forever) folder.
 3. Start the game, click the MiniDock button on your minimap, right-click it to open the options.
 
 ## Commands
