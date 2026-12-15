@@ -4,6 +4,8 @@
 
 <h1 align="center">MiniDock</h1>
 
+<p align="center"><b>Minimap Button Bag</b></p>
+
 <p align="center">All your minimap buttons in one clean dock, for <b>WoW Forever</b> (modern client, Interface 16001).</p>
 
 <p align="center"><a href="https://www.curseforge.com/wow/addons/minidock">Download on CurseForge</a></p>
@@ -13,6 +15,8 @@
 MiniDock gathers the addon buttons scattered around your minimap into a single compact panel. Open it with one click (or just by hovering), use your shortcuts, and keep your minimap clean. You decide, button by button, what goes into the dock, what stays on the minimap and what is hidden.
 
 The in-game interface is in English and French (it follows the game's language; `/dock lang` to choose).
+
+![The dock: your minimap buttons in one place](gallery/md-1-dock.png)
 
 ## Features
 
@@ -48,6 +52,12 @@ The in-game interface is in English and French (it follows the game's language; 
 | `/dock sort` | Sort the dock icons from A to Z |
 | `/dock lang auto\|fr\|en` | Interface language (applied after `/reload`) |
 | `/dock help` | Lists the commands |
+
+## Screenshots
+
+| Options | Tooltips still work in the dock |
+|---|---|
+| ![Options: dock, minimap or hidden for each button](gallery/md-2-options.png) | ![Tooltips still work in the dock](gallery/md-3-tooltip.png) |
 
 ## License
 
