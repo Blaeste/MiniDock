@@ -59,6 +59,10 @@ The in-game interface is in English and French (it follows the game's language; 
 |---|---|
 | ![Options: dock, minimap or hidden for each button](gallery/md-2-options.png) | ![Tooltips still work in the dock](gallery/md-3-tooltip.png) |
 
+## More addons from the same author
+
+- [Bag Rat](https://github.com/Blaeste/BagRat): bags, bank and inventory sorting, with quest items marked keep or toss.
+
 ## License
 
 MIT © Blaeste
