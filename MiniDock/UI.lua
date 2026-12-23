@@ -93,6 +93,34 @@ function D:CreateMinimapButton()
     end)
     PositionButton(b)
     self.mmButton = b
+
+    -- bouton discret : invisible tant que la souris n'est pas sur la minimap (il reste cliquable)
+    local watch, acc = CreateFrame("Frame"), 0
+    watch:SetScript("OnUpdate", function(_, elapsed)
+        acc = acc + elapsed
+        if acc < 0.05 then return end
+        local target = D:ButtonAlphaTarget()
+        local a = b:GetAlpha()
+        if a ~= target then
+            local step = acc * 5          -- environ 0,2 s pour apparaître ou disparaître
+            b:SetAlpha(target > a and math.min(target, a + step) or math.max(target, a - step))
+        end
+        acc = 0
+    end)
+end
+
+function D:ButtonAlphaTarget()
+    local b = self.mmButton
+    if not self.db.settings.fadeButton then return 1 end
+    if b:IsMouseOver() or Minimap:IsMouseOver() or b:GetScript("OnUpdate")    -- en cours de déplacement
+        or (self.panel and self.panel:IsShown()) or (self.options and self.options:IsShown()) then
+        return 1
+    end
+    return 0
+end
+
+function D:UpdateButtonFade()
+    if self.mmButton then self.mmButton:SetAlpha(self:ButtonAlphaTarget()) end
 end
 
 ---------------------------------------------------------------------------
@@ -130,15 +158,24 @@ function D:CreatePanel()
     -- fond des cases (dessiné derrière les boutons)
     self.slots = {}
 
-    -- fermeture automatique quand la souris s'en va (mode survol)
+    -- fermeture automatique quand la souris s'en va :
+    -- ouvert au survol -> 0,8 s ; ouvert au clic -> 5 s si « Refermer seul » est coché, sinon il reste ouvert
     local away = 0
     p:SetScript("OnUpdate", function(_, elapsed)
-        if not D.db.settings.hover or D.pinned or D.dragging then return end   -- ouvert au clic : reste ouvert
+        local s = D.db.settings
+        if D.dragging then return end
+        local limit
+        if D.pinned then
+            if s.autoClose and not D.preview then limit = 5 end   -- aperçu ouvert par les options : reste ouvert
+        elseif s.hover then
+            limit = 0.8
+        end
+        if not limit then away = 0; return end
         if p:IsMouseOver() or (D.mmButton and D.mmButton:IsMouseOver()) then   -- MouseIsOver() n'existe plus sur ce client
             away = 0
         else
             away = away + elapsed
-            if away > 0.8 then away = 0; D:ClosePanel(false) end
+            if away > limit then away = 0; D:ClosePanel(false) end
         end
     end)
     p:SetScript("OnHide", function() D:StopDrag(); D.pinned = false; D.preview = false; away = 0 end)
@@ -216,7 +253,7 @@ local STATES = { { "dock", "Dock" }, { "minimap", "Minimap" }, { "hidden", "Cach
 
 function D:CreateOptions()
     local o = CreateFrame("Frame", "MiniDockOptions", UIParent)
-    o:SetSize(480, 576)
+    o:SetSize(480, 620)
     o:SetPoint("CENTER")
     o:SetFrameStrata("DIALOG")
     o:SetToplevel(true)
@@ -263,7 +300,7 @@ function D:CreateOptions()
     -- Réglages du dock
     local dock = Kit.Panel(CreateFrame("Frame", nil, o))
     dock:SetPoint("TOPLEFT", 9, -56)
-    dock:SetSize(227, 106)
+    dock:SetSize(227, 150)
     Section(dock, L["Colonnes du dock"], 12, -10, 200)
     o.cols = {}
     for i, n in ipairs({ 3, 4, 5, 6, 8 }) do
@@ -298,20 +335,26 @@ function D:CreateOptions()
     -- Comportement
     local act = Kit.Panel(CreateFrame("Frame", nil, o))
     act:SetPoint("TOPLEFT", dock, "TOPRIGHT", 8, 0)
-    act:SetSize(227, 106)
+    act:SetSize(227, 150)
     Section(act, L["Comportement"], 12, -10, 200)
-    local function Toggle(label, key, y)
+    local function Toggle(label, key, y, tip)
         local c = Kit.Check(act, label)
         c:SetPoint("TOPLEFT", 12, y)
         c:SetScript("OnClick", function()
             D.db.settings[key] = not D.db.settings[key]
+            D:UpdateButtonFade()
             D:RefreshOptions()
         end)
+        if tip then Tip(c, tip) end
         c.key = key
         return c
     end
     o.hover = Toggle(L["Ouvrir au survol"], "hover", -35)
     o.closeClick = Toggle(L["Fermer après un clic"], "closeOnClick", -59)
+    o.autoClose = Toggle(L["Refermer seul (5 s)"], "autoClose", -83,
+        L["Le dock ouvert au clic se referme 5 s après le départ de la souris."])
+    o.fade = Toggle(L["Bouton discret"], "fadeButton", -107,
+        L["Le bouton MiniDock n'apparaît que quand la souris passe sur la minimap."])
 
     -- Liste des boutons
     local list = Kit.Panel(CreateFrame("Frame", nil, o))
@@ -394,7 +437,7 @@ function D:RefreshOptions()
     local o = self.options
     if not o or not o:IsShown() then return end
     for _, pill in ipairs(o.cols) do Kit.SetActive(pill, pill.value == self.db.settings.columns) end
-    for _, c in ipairs({ o.hover, o.closeClick }) do c:SetChecked(self.db.settings[c.key] and true or false) end
+    for _, c in ipairs({ o.hover, o.closeClick, o.autoClose, o.fade }) do c:SetChecked(self.db.settings[c.key] and true or false) end
     o.size:SetText(tostring(self:IconSize()))
     local c = self:Counts()
     o.summary:SetText(string.format(L["%d dock  ·  %d minimap  ·  %d cachés"], c.dock, c.minimap, c.hidden))
@@ -434,8 +477,46 @@ function D:ToggleOptions()
     self.options:SetShown(not self.options:IsShown())
 end
 
+-- Raccourcis clavier (Bindings.xml) : noms affichés dans Échap > Raccourcis > AddOns
+-- (noms posés dans CreateUI : la langue n'est choisie qu'à ADDON_LOADED, après le chargement des fichiers)
+BINDING_HEADER_MINIDOCK = "MiniDock"
+
+-- Page « MiniDock » dans les options du jeu (Échap > Options > AddOns).
+-- Elle ne contient qu'un bouton qui ouvre NOTRE fenêtre : aucun réglage n'est posé dans les panneaux du jeu.
+function D:CreateSettingsPage()
+    local page = CreateFrame("Frame")
+    page.name = "MiniDock"
+    local title = page:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+    title:SetPoint("TOPLEFT", 16, -16)
+    title:SetText("MiniDock")
+    local text = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    text:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
+    text:SetText(L["Les réglages de MiniDock sont dans sa propre fenêtre."])
+    local open = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
+    open:SetSize(200, 24)
+    open:SetPoint("TOPLEFT", text, "BOTTOMLEFT", 0, -12)
+    open:SetText(L["Ouvrir les options de MiniDock"])
+    open:SetScript("OnClick", function()
+        if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
+        if InterfaceOptionsFrame and InterfaceOptionsFrame:IsShown() then HideUIPanel(InterfaceOptionsFrame) end
+        D.options:Show()
+    end)
+    if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
+        local ok = pcall(function()
+            local cat = Settings.RegisterCanvasLayoutCategory(page, "MiniDock")
+            Settings.RegisterAddOnCategory(cat)
+        end)
+        if ok then return end
+    end
+    if InterfaceOptions_AddCategory then pcall(InterfaceOptions_AddCategory, page) end
+end
+
 function D:CreateUI()
+    BINDING_NAME_MINIDOCK_TOGGLE = L["Ouvrir / fermer le dock"]
+    BINDING_NAME_MINIDOCK_OPTIONS = L["Ouvrir / fermer les options"]
     self:CreatePanel()
     self:CreateMinimapButton()
     self:CreateOptions()
+    self:CreateSettingsPage()
+    self:UpdateButtonFade()
 end

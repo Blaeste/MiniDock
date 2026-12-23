@@ -27,7 +27,20 @@ local IGNORE = {
     "^Minimap", "^MiniMap", "^GameTime", "^TimeManager", "^QueueStatus", "^GatherMate", "^HandyNotes",
     "^HereBeDragons", "^TomTom", "^GuildInstanceDifficulty", "^ExpansionLanding", "^AddonCompartment",
     "^MiniDock", "^Garrison", "^QuestieFrame", "^Questie_", "Pin%d*$", "^ZygorGuidesViewerPointer",
+    "Node%d+$", "Marker%d+$",
 }
+-- addons de carte (Forever surtout) : leurs marqueurs sont posés sur la minimap et ne sont pas des raccourcis.
+-- On ignore leurs cadres, SAUF ceux dont le nom contient « button » (leur vrai bouton reste détecté).
+local MAP_ADDONS = { "^GatherLite", "^RareNet", "^QuestForever", "^ForeverUI.*[Gg]ather", "^Gatherer", "^Routes" }
+
+-- taille lisible : sur Retail 12.x, certaines lectures renvoient une valeur « secrète » inutilisable
+local function SafeSize(f)
+    local ok, w, h = pcall(f.GetSize, f)
+    if not ok or w == nil or h == nil then return nil end
+    if issecretvalue and (issecretvalue(w) or issecretvalue(h)) then return nil end
+    if type(w) ~= "number" or type(h) ~= "number" then return nil end
+    return w, h
+end
 
 function D:IsCandidate(f)
     if not f or (f.IsForbidden and f:IsForbidden()) then return false end
@@ -37,10 +50,16 @@ function D:IsCandidate(f)
     for _, pat in ipairs(IGNORE) do
         if name:find(pat) then return false end
     end
+    local lower = name:lower()
+    if not lower:find("button") then
+        for _, pat in ipairs(MAP_ADDONS) do
+            if name:find(pat) then return false end
+        end
+    end
     if f.IsProtected and f:IsProtected() then return false end
-    if not (f:IsObjectType("Button") or name:lower():find("button")) then return false end
-    local w, h = f:GetWidth() or 0, f:GetHeight() or 0
-    if w < 14 or w > 48 or h < 14 or h > 48 then return false end
+    if not (f:IsObjectType("Button") or lower:find("button")) then return false end
+    local w, h = SafeSize(f)
+    if not w or w < 14 or w > 48 or h < 14 or h > 48 then return false end
     return true
 end
 
@@ -257,6 +276,8 @@ f:SetScript("OnEvent", function(_, event, name)
         if s.iconSize == nil then s.iconSize = 36 end
         if s.hover == nil then s.hover = false end
         if s.closeOnClick == nil then s.closeOnClick = false end
+        if s.fadeButton == nil then s.fadeButton = false end    -- bouton invisible tant que la souris n'est pas sur la minimap
+        if s.autoClose == nil then s.autoClose = false end      -- dock ouvert au clic : se referme 5 s après le départ de la souris
         if s.angle == nil then s.angle = 225 end
         if s.lang == nil then s.lang = "auto" end
         ns.SetLanguage(s.lang)
@@ -299,8 +320,13 @@ SlashCmdList.MINIDOCK = function(msg)
         else
             Print(string.format(L["Langue actuelle : %s. Choix : /dock lang auto, fr ou en."], D.db.settings.lang))
         end
+    elseif cmd == "fade" then
+        D.db.settings.fadeButton = not D.db.settings.fadeButton
+        D:UpdateButtonFade()
+        D:RefreshOptions()
+        Print(D.db.settings.fadeButton and L["Bouton discret : activé."] or L["Bouton discret : désactivé."])
     elseif cmd == "help" or cmd == "?" then
-        Print(L["Commandes : /dock (dock), /dock options, /dock scan, /dock size 24-56, /dock sort, /dock lang auto|fr|en"])
+        Print(L["Commandes : /dock (dock), /dock options, /dock scan, /dock size 24-56, /dock sort, /dock fade, /dock lang auto|fr|en"])
     else
         D:TogglePanel()
     end

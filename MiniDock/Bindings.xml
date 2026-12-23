@@ -1,0 +1,8 @@
+<Bindings>
+	<Binding name="MINIDOCK_TOGGLE" header="MINIDOCK" category="ADDONS">
+		if MiniDock and MiniDock.panel then MiniDock:TogglePanel() end
+	</Binding>
+	<Binding name="MINIDOCK_OPTIONS" category="ADDONS">
+		if MiniDock and MiniDock.options then MiniDock:ToggleOptions() end
+	</Binding>
+</Bindings>

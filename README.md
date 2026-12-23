@@ -31,6 +31,10 @@ The in-game interface is in English and French (it follows the game's language; 
 - **Smart placement**: the panel opens on the side of the screen with room, never over the MiniDock button.
 - **Hover mode** (optional): opens when the mouse reaches the MiniDock button, closes shortly after it leaves.
 - **Close after a click** (optional): the dock closes when you use one of its buttons.
+- **Close by itself** (optional): a dock opened with a click closes 5 seconds after the mouse leaves it.
+- **Discreet button** (optional): the MiniDock button only shows when the mouse is over the minimap.
+- **Key bindings**: open the dock or the options with a key (Escape > Key Bindings > AddOns > MiniDock). MiniDock also has a page in the game's AddOns options.
+- **Clean detection**: map markers from gathering, rare and quest addons (GatherLite, RareNet, QuestForever...) are left alone, only real addon buttons go into the dock.
 - **Minimap button**: left-click = dock, right-click = options, drag = move around the minimap. Gold counter of docked buttons.
 - **Options window**: every detected button with its icon, a rescan button, movable, closes with Escape.
 - **Private**: no network, no chat, settings saved locally only.
@@ -50,6 +54,7 @@ The in-game interface is in English and French (it follows the game's language; 
 | `/dock scan` | Rescan for new minimap buttons |
 | `/dock size 24-56` | Icon size in the dock |
 | `/dock sort` | Sort the dock icons from A to Z |
+| `/dock fade` | Turn the discreet button on or off |
 | `/dock lang auto\|fr\|en` | Interface language (applied after `/reload`) |
 | `/dock help` | Lists the commands |
 
@@ -57,7 +62,7 @@ The in-game interface is in English and French (it follows the game's language; 
 
 | Options | Tooltips still work in the dock |
 |---|---|
-| ![Options: dock, minimap or hidden for each button](gallery/md-2-options.png) | ![Tooltips still work in the dock](gallery/md-3-tooltip.png) |
+| ![Options: dock, minimap or hidden for each button, discreet button, close by itself](gallery/md-2-options.png) | ![Tooltips still work in the dock](gallery/md-3-tooltip.png) |
 
 ## More addons from the same author
 
